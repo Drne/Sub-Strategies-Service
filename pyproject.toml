@@ -1,0 +1,12 @@
+[project]
+name = "sub-strategies-service"
+version = "1.0.0"
+description = "Backend for Sub Strategies, a daily-turn submarine battle game"
+requires-python = ">=3.12"
+dependencies = [
+    "apscheduler>=3.10,<4",
+    "fastapi>=0.115",
+    "pymongo>=4.13",
+    "tzdata",
+    "uvicorn[standard]>=0.30",
+]
