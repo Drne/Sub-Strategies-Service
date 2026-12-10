@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from . import database as db
 from .errors import GameError
-from .routes import admin, players
+from .routes import admin, players, public
 from .scheduler import create_scheduler
 
 logging.basicConfig(level=logging.INFO)
@@ -27,6 +27,7 @@ app = FastAPI(title="Sub Strategies", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(admin)
 app.include_router(players)
+app.include_router(public)
 
 
 @app.exception_handler(GameError)

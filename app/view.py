@@ -3,6 +3,7 @@ from typing import Any
 from .hex import distance
 from .models import Lobby, Player
 from .rules import VISIBILITY_RADIUS
+from .timeutil import next_resolution_after, utcnow
 
 
 def player_view(lobby: Lobby, player: Player) -> dict[str, Any]:
@@ -27,12 +28,17 @@ def player_view(lobby: Lobby, player: Player) -> dict[str, Any]:
             if torpedo.owner != player.id and near(torpedo.position)
         ]
 
+    next_resolution_at = None
+    if lobby.status == "active" and lobby.first_resolution_at is not None:
+        next_resolution_at = max(lobby.first_resolution_at, next_resolution_after(utcnow()))
+
     view: dict[str, Any] = {
         "lobby_id": lobby.id,
         "status": lobby.status,
         "day": lobby.current_day,
         "bounds": lobby.bounds,
         "first_resolution_at": lobby.first_resolution_at,
+        "next_resolution_at": next_resolution_at,
         "safe_zone": lobby.safe_zone,
         "players": [{"name": other.name, "alive": other.alive} for other in lobby.players],
         "winners": lobby.winners,

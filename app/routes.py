@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from . import database as db
+from . import rules
 from .errors import GameError
 from .lobby import add_player, new_lobby, remove_player, require_player, start_game
 from .models import Bounds, DayPlan, Lobby
@@ -23,6 +24,39 @@ def require_admin(x_admin_key: Optional[str] = Header(default=None)) -> None:
 
 admin = APIRouter(prefix="/api/lobbies", dependencies=[Depends(require_admin)], tags=["admin"])
 players = APIRouter(prefix="/api/lobbies/{lobby_id}/players/{player_id}", tags=["players"])
+public = APIRouter(prefix="/api", tags=["public"])
+
+
+@public.get("/rules")
+async def get_rules() -> dict[str, Any]:
+    return {
+        "starting_health": rules.STARTING_HEALTH,
+        "starting_supply": rules.STARTING_SUPPLY,
+        "daily_supply": rules.DAILY_SUPPLY,
+        "visited_limit": rules.VISITED_LIMIT,
+        "queue_limit": rules.QUEUE_LIMIT,
+        "mine_limit": rules.MINE_LIMIT,
+        "visibility_radius": rules.VISIBILITY_RADIUS,
+        "scan_radius": rules.SCAN_RADIUS,
+        "mine_blast_radius": rules.MINE_BLAST_RADIUS,
+        "mine_center_damage": rules.MINE_CENTER_DAMAGE,
+        "mine_edge_damage": rules.MINE_EDGE_DAMAGE,
+        "mine_chain_radius": rules.MINE_CHAIN_RADIUS,
+        "evade_steps": rules.EVADE_STEPS,
+        "sonar_interval": rules.SONAR_INTERVAL,
+        "sonar_radius": rules.SONAR_RADIUS,
+        "safe_zone_first_shrink_day": rules.SAFE_ZONE_FIRST_SHRINK_DAY,
+        "safe_zone_shrink_interval": rules.SAFE_ZONE_SHRINK_INTERVAL,
+        "safe_zone_min_radius": rules.SAFE_ZONE_MIN_RADIUS,
+        "safe_zone_damage": rules.SAFE_ZONE_DAMAGE,
+        "torpedo": {
+            "speed": rules.TORPEDO_SPEED,
+            "damage": rules.TORPEDO_DAMAGE,
+            "radius": rules.TORPEDO_RADIUS,
+            "fuse": rules.TORPEDO_FUSE,
+        },
+        "costs": rules.BASE_COSTS,
+    }
 
 
 class CreateLobbyRequest(BaseModel):
